@@ -23,3 +23,11 @@ coverage/
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Planning / design notes (local only)
+/design/
+/AGENTS.md
+/constraints.md
+/requirement.md
+/todolist.md
+/.claude/

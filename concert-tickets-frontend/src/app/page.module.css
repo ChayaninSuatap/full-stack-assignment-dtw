@@ -1,0 +1,212 @@
+/* Landing — "Select Access Level" screen from Figma */
+
+.header {
+  display: flex;
+  align-items: center;
+  height: 72px;
+  padding: 0 var(--space-10);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.brandMark {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-16) var(--space-10);
+}
+
+.intro {
+  text-align: center;
+  margin-bottom: var(--space-12);
+}
+
+.title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+}
+
+.subtitle {
+  margin: 0 auto;
+  max-width: 36rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lg);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--space-12) var(--space-10);
+  border-radius: var(--radius-md);
+}
+
+.light {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-border-subtle);
+  box-shadow: var(--shadow-sm);
+}
+
+.dark {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.icon {
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--space-8);
+}
+
+.cardTitle {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+}
+
+.cardText {
+  flex: 1;
+  margin: 0 0 var(--space-10);
+  font-size: var(--font-size-base);
+  opacity: 0.9;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 380px;
+  min-height: 56px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-lg);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.light .cta {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.light .cta:hover {
+  background: var(--color-primary-hover);
+}
+
+.dark .cta {
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.dark .cta:hover {
+  background: var(--color-nav-active);
+}
+
+.cta:hover .arrow {
+  transform: translateX(3px);
+}
+
+.arrow {
+  width: 20px;
+  height: 20px;
+  transition: transform 150ms ease;
+}
+
+.signup {
+  margin: var(--space-10) 0 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.signupLink {
+  color: var(--color-accent);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.signupLink:hover {
+  text-decoration: underline;
+}
+
+/* Tablet */
+@media (max-width: 1023px) {
+  .main {
+    padding: var(--space-12) var(--space-8);
+  }
+
+  .grid {
+    gap: var(--space-6);
+  }
+
+  .card {
+    padding: var(--space-10) var(--space-8);
+  }
+}
+
+/* Mobile */
+@media (max-width: 639px) {
+  .header {
+    padding: 0 var(--space-6);
+  }
+
+  .main {
+    padding: var(--space-10) var(--space-6);
+  }
+
+  .title {
+    font-size: var(--font-size-2xl);
+  }
+
+  .subtitle {
+    font-size: var(--font-size-base);
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: var(--space-8) var(--space-6);
+  }
+
+  .icon {
+    width: 44px;
+    height: 44px;
+    margin-bottom: var(--space-6);
+  }
+
+  .cta {
+    max-width: none;
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "concert-tickets",
+  "private": true,
+  "description": "Dev scripts that run the backend and frontend together",
+  "scripts": {
+    "dev": "concurrently --kill-others --names be,fe --prefix-colors blue,magenta \"npm:dev:be\" \"npm:dev:fe\"",
+    "dev:be": "npm --prefix concert-tickets-backend run start:dev",
+    "dev:fe": "npm --prefix concert-tickets-frontend run dev",
+    "test": "npm --prefix concert-tickets-backend test",
+    "lint": "npm --prefix concert-tickets-backend run lint && npm --prefix concert-tickets-frontend run lint"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
