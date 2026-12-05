@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 import { ReservationStatus } from '../reservations/reservation-status.enum.js';
 import { Reservation } from '../reservations/reservation.entity.js';
 import {
@@ -42,5 +42,17 @@ export class ConcertsService {
       ...toConcertResponse(concert),
       isReservedByMe: myConcertIds.has(concert.id),
     }));
+  }
+
+  /**
+   * Soft delete: the row stays so reservations and logs keep their concert.
+   * 404 if the concert is missing or already deleted.
+   */
+  async remove(id: string): Promise<void> {
+    const { affected } = await this.concerts.softDelete({
+      id,
+      deletedAt: IsNull(),
+    });
+    if (!affected) throw new NotFoundException('Concert not found');
   }
 }

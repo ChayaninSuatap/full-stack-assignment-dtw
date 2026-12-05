@@ -1,4 +1,13 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+} from '@nestjs/common';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { Role } from '../users/role.enum.js';
 import { type CreateConcertDto, createConcertSchema } from './concerts.dto.js';
@@ -14,5 +23,12 @@ export class AdminConcertsController {
   @Post()
   create(@Body({ schema: createConcertSchema }) body: CreateConcertDto) {
     return this.concerts.create(body);
+  }
+
+  /** 204; 400 bad id, 404 missing or already deleted. */
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(@Param('id', ParseUUIDPipe) id: string) {
+    return this.concerts.remove(id);
   }
 }

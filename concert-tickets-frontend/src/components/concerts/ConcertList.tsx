@@ -7,6 +7,7 @@ import { concertsQuery } from "@/services/concerts-query";
 import { meQuery } from "@/services/me-query";
 import { CancelReservationButton } from "./CancelReservationButton";
 import { ConcertCard } from "./ConcertCard";
+import { DeleteConcertButton } from "./DeleteConcertButton";
 import { ReserveButton } from "./ReserveButton";
 
 export const ConcertList: FC = () => {
@@ -34,6 +35,7 @@ export const ConcertList: FC = () => {
             ) : (
               <ReserveButton concert={concert} />
             ))}
+          {me?.role === "ADMIN" && <DeleteConcertButton concert={concert} />}
         </ConcertCard>
       ))}
     </section>
