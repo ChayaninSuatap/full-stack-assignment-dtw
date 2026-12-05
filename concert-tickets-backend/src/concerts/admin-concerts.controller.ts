@@ -28,7 +28,7 @@ export class AdminConcertsController {
   /** 204; 400 bad id, 404 missing or already deleted. */
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id', ParseUUIDPipe) id: string) {
-    return this.concerts.remove(id);
+  delete(@Param('id', ParseUUIDPipe) id: string) {
+    return this.concerts.delete(id);
   }
 }

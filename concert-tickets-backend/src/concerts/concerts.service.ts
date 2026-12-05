@@ -48,7 +48,7 @@ export class ConcertsService {
    * Soft delete: the row stays so reservations and logs keep their concert.
    * 404 if the concert is missing or already deleted.
    */
-  async remove(id: string): Promise<void> {
+  async delete(id: string): Promise<void> {
     const { affected } = await this.concerts.softDelete({
       id,
       deletedAt: IsNull(),

@@ -18,7 +18,7 @@ export const DeleteConcertButton: FC<DeleteConcertButtonProps> = ({
   concert,
 }) => {
   const queryClient = useQueryClient();
-  const remove = useMutation({
+  const deleteConcert = useMutation({
     ...deleteConcertMutation,
     onSuccess: () => {
       toast.success("Delete successfully");
@@ -31,11 +31,11 @@ export const DeleteConcertButton: FC<DeleteConcertButtonProps> = ({
     <ConfirmButton
       label="Delete"
       icon={Trash2}
-      pending={remove.isPending}
+      pending={deleteConcert.isPending}
       title="Are you sure to delete?"
       subject={concert.name}
       confirmLabel="Yes, delete"
-      onConfirm={() => remove.mutate(concert.id)}
+      onConfirm={() => deleteConcert.mutate(concert.id)}
     />
   );
 };
