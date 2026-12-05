@@ -57,4 +57,26 @@ export class ReservationsService {
       return toReservationResponse(reservation);
     });
   }
+
+  /**
+   * Cancels the user's active reservation and frees the seat.
+   * The update matches only an ACTIVE row, so a double cancel can't log twice.
+   * 404 if the user has no active reservation for this concert.
+   */
+  async cancel(userId: string, concertId: string): Promise<void> {
+    await this.dataSource.transaction(async (manager) => {
+      const { affected } = await manager.update(
+        Reservation,
+        { userId, concertId, status: ReservationStatus.ACTIVE },
+        { status: ReservationStatus.CANCELLED, cancelledAt: new Date() },
+      );
+      if (!affected) throw new NotFoundException('Reservation not found');
+
+      await manager.insert(ReservationLog, {
+        userId,
+        concertId,
+        action: ReservationAction.CANCEL,
+      });
+    });
+  }
 }

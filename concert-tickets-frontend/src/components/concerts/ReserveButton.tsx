@@ -19,7 +19,7 @@ export const ReserveButton: FC<ReserveButtonProps> = ({ concert }) => {
     ...reserveMutation,
     onSuccess: () => {
       toast.success("Reserve successfully");
-      // Returned: the button stays pending until the list shows "Reserved"
+      // Returned: the button stays pending until the list shows "Cancel"
       return queryClient.invalidateQueries(concertsQuery);
     },
   });
@@ -27,13 +27,13 @@ export const ReserveButton: FC<ReserveButtonProps> = ({ concert }) => {
   return (
     <Button
       size="lg"
-      disabled={concert.isReservedByMe || reserve.isPending}
+      disabled={reserve.isPending}
       aria-busy={reserve.isPending}
       onClick={() => reserve.mutate(concert.id)}
       className="h-12 w-full px-6 text-lg bg-cta text-cta-foreground hover:bg-cta/90 sm:w-auto"
     >
       {reserve.isPending && <Spinner className="size-5" />}
-      {concert.isReservedByMe ? "Reserved" : "Reserve"}
+      Reserve
     </Button>
   );
 };

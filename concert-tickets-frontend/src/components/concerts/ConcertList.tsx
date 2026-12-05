@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PageLoading } from "@/components/PageLoading";
 import { concertsQuery } from "@/services/concerts-query";
 import { meQuery } from "@/services/me-query";
+import { CancelReservationButton } from "./CancelReservationButton";
 import { ConcertCard } from "./ConcertCard";
 import { ReserveButton } from "./ReserveButton";
 
@@ -27,7 +28,12 @@ export const ConcertList: FC = () => {
     <section aria-label="Concerts" className="flex flex-col gap-6">
       {concerts.map((concert) => (
         <ConcertCard key={concert.id} concert={concert}>
-          {me?.role === "USER" && <ReserveButton concert={concert} />}
+          {me?.role === "USER" &&
+            (concert.isReservedByMe ? (
+              <CancelReservationButton concert={concert} />
+            ) : (
+              <ReserveButton concert={concert} />
+            ))}
         </ConcertCard>
       ))}
     </section>

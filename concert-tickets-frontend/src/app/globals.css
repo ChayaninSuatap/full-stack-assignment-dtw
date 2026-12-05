@@ -28,6 +28,7 @@
   --accent: #eaf5f9; /* hover background of ghost / outline buttons */
   --accent-foreground: #0070a4;
   --destructive: #e84e4e;
+  --destructive-foreground: #ffffff;
   --border: #e5e5e5; /* cards, dividers */
   --input: #c2c2c2; /* form controls */
   --ring: #1692ec; /* focus ring */
@@ -82,6 +83,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
