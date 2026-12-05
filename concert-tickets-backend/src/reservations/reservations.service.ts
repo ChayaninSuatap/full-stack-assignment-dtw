@@ -3,10 +3,15 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { InjectRepository } from '@nestjs/typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { Concert } from '../concerts/concert.entity.js';
 import { ReservationAction } from './reservation-action.enum.js';
-import { ReservationLog } from './reservation-log.entity.js';
+import {
+  ReservationLog,
+  type ReservationLogResponse,
+  toReservationLogResponse,
+} from './reservation-log.entity.js';
 import { ReservationStatus } from './reservation-status.enum.js';
 import {
   Reservation,
@@ -16,7 +21,11 @@ import {
 
 @Injectable()
 export class ReservationsService {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    @InjectRepository(ReservationLog)
+    private readonly logs: Repository<ReservationLog>,
+  ) {}
 
   /**
    * Books one seat. The concert row stays locked (`FOR UPDATE`) until the
@@ -78,5 +87,17 @@ export class ReservationsService {
         action: ReservationAction.CANCEL,
       });
     });
+  }
+
+  /** The user's own reserve / cancel log, newest first. */
+  async findMyHistory(userId: string): Promise<ReservationLogResponse[]> {
+    const logs = await this.logs.find({
+      where: { userId },
+      relations: { concert: true },
+      // relations skip soft-deleted rows by default → concert would be null
+      withDeleted: true,
+      order: { createdAt: 'DESC' },
+    });
+    return logs.map(toReservationLogResponse);
   }
 }

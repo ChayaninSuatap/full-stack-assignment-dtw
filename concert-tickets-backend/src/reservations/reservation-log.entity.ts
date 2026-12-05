@@ -40,3 +40,21 @@ export class ReservationLog {
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 }
+
+/** What the API returns for a log row: the concert's name instead of its id. */
+export type ReservationLogResponse = Pick<
+  ReservationLog,
+  'id' | 'action' | 'createdAt'
+> & { concertName: string };
+
+/** Needs `concert` loaded (deleted concerts included). */
+export const toReservationLogResponse = (
+  log: ReservationLog,
+): ReservationLogResponse => {
+  return {
+    id: log.id,
+    action: log.action,
+    createdAt: log.createdAt,
+    concertName: log.concert.name,
+  };
+};
