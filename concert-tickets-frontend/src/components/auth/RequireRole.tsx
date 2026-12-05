@@ -2,9 +2,9 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { type FC, type ReactNode, useEffect } from "react";
-import { useStore } from "@nanostores/react";
+import { useQuery } from "@tanstack/react-query";
 import { PageLoading } from "@/components/PageLoading";
-import { $auth } from "@/lib/stores/auth-store";
+import { meQuery } from "@/services/me-query";
 import { loginActions } from "@/lib/stores/login-store";
 import { homeFor } from "@/lib/roles";
 import type { Role } from "@/types/role";
@@ -20,21 +20,26 @@ interface RequireRoleProps {
 }
 
 export const RequireRole: FC<RequireRoleProps> = ({ role, children }) => {
-  const state = useStore($auth);
+  const { data: user, error, isLoadingError } = useQuery(meQuery);
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
-    if (state.status === "guest") {
+    if (user === null) {
       loginActions.requireLogin(pathname);
       router.replace("/login");
-    } else if (state.status === "authenticated" && state.user.role !== role) {
-      router.replace(homeFor(state.user.role));
+    } else if (user && user.role !== role) {
+      router.replace(homeFor(user.role));
     }
-  }, [state, role, router, pathname]);
+  }, [user, role, router, pathname]);
 
-  if (state.status !== "authenticated" || state.user.role !== role) {
-    return <PageLoading />;
+  if (isLoadingError) {
+    return (
+      <p role="alert" className="p-8 text-base text-destructive">
+        {error.message}
+      </p>
+    );
   }
+  if (user?.role !== role) return <PageLoading />;
   return children;
 };

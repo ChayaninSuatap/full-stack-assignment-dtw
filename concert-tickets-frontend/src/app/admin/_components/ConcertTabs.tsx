@@ -10,7 +10,7 @@ const TAB_TRIGGER =
 
 /**
  * Overview (the concert list) and Create; a new concert brings you back to
- * Overview, which mounts the list again and so loads the new concert.
+ * Overview, where the list is refetched with the new concert.
  */
 export const ConcertTabs: FC = () => {
   const [tab, setTab] = useState("overview");

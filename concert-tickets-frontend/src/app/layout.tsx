@@ -2,6 +2,7 @@ import type { FC } from "react";
 import type { Metadata, Viewport } from "next";
 import { Roboto } from "next/font/google";
 import { Toaster } from "sonner";
+import { QueryProvider } from "@/components/QueryProvider";
 import "./globals.css";
 
 const roboto = Roboto({
@@ -27,7 +28,7 @@ const RootLayout: FC<LayoutProps<"/">> = ({ children }) => {
   return (
     <html lang="en" className={`${roboto.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        {children}
+        <QueryProvider>{children}</QueryProvider>
         <Toaster position="top-right" richColors closeButton />
       </body>
     </html>

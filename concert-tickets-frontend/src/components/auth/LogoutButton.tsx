@@ -1,27 +1,21 @@
 "use client";
 
-import { type FC, useState } from "react";
-import { toast } from "sonner";
+import type { FC } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { authActions } from "@/lib/stores/auth-store";
+import { logoutMutation } from "@/services/logout-mutation";
 
 interface LogoutButtonProps {
   className?: string;
 }
 
+/** The full page load after logout clears every cache and store. */
 export const LogoutButton: FC<LogoutButtonProps> = ({ className }) => {
-  const [pending, setPending] = useState(false);
-
-  const logout = async () => {
-    setPending(true);
-    try {
-      await authActions.logout();
-    } catch {
-      setPending(false);
-      toast.error("Could not log out. Please try again.");
-    }
-  };
+  const logout = useMutation({
+    ...logoutMutation,
+    onSuccess: () => location.replace("/login"),
+  });
 
   return (
     <Button
@@ -29,8 +23,8 @@ export const LogoutButton: FC<LogoutButtonProps> = ({ className }) => {
       variant="outline"
       size="lg"
       className={className}
-      onClick={logout}
-      disabled={pending}
+      onClick={() => logout.mutate()}
+      disabled={logout.isPending || logout.isSuccess}
     >
       <LogOut />
       Logout

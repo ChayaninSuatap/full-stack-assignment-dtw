@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { type FC, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useStore } from "@nanostores/react";
 import { toast } from "sonner";
 import { Lock, Mail } from "lucide-react";
@@ -12,18 +12,15 @@ import { AuthField } from "@/components/auth/AuthField";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { SubmitButton } from "@/components/auth/SubmitButton";
 import { FieldGroup } from "@/components/ui/field";
-import { api } from "@/lib/api";
 import { loginSchema } from "@/lib/form-schemas/login";
-import { authActions } from "@/lib/stores/auth-store";
 import { $login, loginActions } from "@/lib/stores/login-store";
-import { showFormError } from "@/lib/form-errors";
-import { homeFor } from "@/lib/roles";
-import type { User } from "@/types/user";
+import { meQuery } from "@/services/me-query";
+import { loginMutation } from "../_services/login-mutation";
 
-/** Reads the portal, the page to go back to and the expired flag from $login. */
+/** Reads the portal and the expired flag from $login. */
 export const LoginForm: FC = () => {
-  const router = useRouter();
-  const { portal, next, expired } = useStore($login);
+  const queryClient = useQueryClient();
+  const { portal, expired } = useStore($login);
 
   useEffect(() => {
     if (!expired) return;
@@ -36,32 +33,21 @@ export const LoginForm: FC = () => {
   const {
     register,
     handleSubmit,
-    setError,
-    formState: { errors, isSubmitting, isSubmitSuccessful },
+    formState: { errors },
   } = useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   });
-  // Stay disabled after success, while the page changes
-  const pending = isSubmitting || isSubmitSuccessful;
 
-  const onSubmit = handleSubmit(async (values) => {
-    try {
-      // NestJS sets the httpOnly auth cookies
-      const { user } = await api<{ user: User }>("/auth/login", {
-        method: "POST",
-        body: values,
-      });
-      authActions.setUser(user);
-      loginActions.clear();
+  // The guest layout leaves the page once the user is set
+  const login = useMutation({
+    ...loginMutation,
+    onSuccess: ({ user }) => {
+      queryClient.setQueryData(meQuery.queryKey, user);
       toast.success(`Welcome back, ${user.name}`);
-      // Back to the page asked for, if it belongs to the user's role
-      const home = homeFor(user.role);
-      router.replace(next?.startsWith(home) ? next : home);
-    } catch (error) {
-      showFormError(error, setError);
-    }
+    },
   });
+  const onSubmit = handleSubmit((values) => login.mutate(values));
 
   const submitLabel =
     portal === "ADMIN"
@@ -94,8 +80,8 @@ export const LoginForm: FC = () => {
           {...register("password")}
         />
       </FieldGroup>
-      <SubmitButton pending={pending}>
-        {pending ? "Logging in…" : submitLabel}
+      <SubmitButton pending={login.isPending}>
+        {login.isPending ? "Logging in…" : submitLabel}
       </SubmitButton>
       {portal !== "ADMIN" && (
         <p className="mt-8 text-center text-base sm:text-xl">

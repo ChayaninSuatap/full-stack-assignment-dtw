@@ -1,32 +1,31 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type FC, useEffect, useRef } from "react";
-import { useStore } from "@nanostores/react";
+import { type FC, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { PageLoading } from "@/components/PageLoading";
-import { $auth } from "@/lib/stores/auth-store";
+import { meQuery } from "@/services/me-query";
+import { $login, loginActions } from "@/lib/stores/login-store";
 import { homeFor } from "@/lib/roles";
 
 /**
- * Login / sign-up pages: the form shows only to guests, so it can't be sent
- * while GET /auth/me is still running. A user who is already signed in when
- * the page opens goes to their home. Signing in on the page is left to the
- * form, which knows where to go next ($login.next).
+ * Login / sign-up pages show only to guests. Once there is a user (already
+ * signed in, or the form just signed in) it goes back to the page asked for
+ * ($login.next) if it belongs to the user's role, else to their home.
  */
 const GuestLayout: FC<LayoutProps<"/">> = ({ children }) => {
-  const state = useStore($auth);
+  const { data: user, isPending } = useQuery(meQuery);
   const router = useRouter();
-  const checked = useRef(false);
 
   useEffect(() => {
-    if (state.status === "loading" || checked.current) return;
-    checked.current = true;
-    if (state.status === "authenticated") {
-      router.replace(homeFor(state.user.role));
-    }
-  }, [state, router]);
+    if (!user) return;
+    const { next } = $login.get();
+    loginActions.clear();
+    const home = homeFor(user.role);
+    router.replace(next?.startsWith(home) ? next : home);
+  }, [user, router]);
 
-  if (state.status !== "guest") return <PageLoading />;
+  if (isPending || user) return <PageLoading />;
   return children;
 };
 

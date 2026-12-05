@@ -1,30 +1,18 @@
 "use client";
 
-import { type FC, useEffect, useState } from "react";
+import type { FC } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { PageLoading } from "@/components/PageLoading";
-import { ApiError, api } from "@/lib/api";
-import type { Concert } from "@/types/concert";
+import { concertsQuery } from "@/services/concerts-query";
 import { ConcertCard } from "./ConcertCard";
 
-/** Every concert (full ones too), loaded from GET /concerts on mount. */
 export const ConcertList: FC = () => {
-  const [concerts, setConcerts] = useState<Concert[]>();
-  const [error, setError] = useState<string>();
-
-  useEffect(() => {
-    api<Concert[]>("/concerts")
-      .then(setConcerts)
-      .catch((error: unknown) =>
-        setError(
-          error instanceof ApiError ? error.message : "Something went wrong",
-        ),
-      );
-  }, []);
+  const { data: concerts, error } = useQuery(concertsQuery);
 
   if (error) {
     return (
       <p role="alert" className="text-base text-destructive">
-        Could not load concerts: {error}
+        Could not load concerts: {error.message}
       </p>
     );
   }

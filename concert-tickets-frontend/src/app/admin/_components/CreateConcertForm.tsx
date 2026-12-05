@@ -3,6 +3,7 @@
 import type { FC } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Save, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,9 +17,9 @@ import {
 } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import { api } from "@/lib/api";
 import { createConcertSchema } from "@/lib/form-schemas/create-concert";
-import { showFormError } from "@/lib/form-errors";
+import { concertsQuery } from "@/services/concerts-query";
+import { createConcertMutation } from "../_services/create-concert-mutation";
 
 interface CreateConcertFormProps {
   onCreated: () => void;
@@ -27,26 +28,25 @@ interface CreateConcertFormProps {
 export const CreateConcertForm: FC<CreateConcertFormProps> = ({
   onCreated,
 }) => {
+  const queryClient = useQueryClient();
   const {
     register,
     handleSubmit,
-    setError,
-    formState: { errors, isSubmitting, isSubmitSuccessful },
+    formState: { errors },
   } = useForm({
     resolver: zodResolver(createConcertSchema),
     defaultValues: { name: "", description: "" },
   });
-  const pending = isSubmitting || isSubmitSuccessful;
 
-  const onSubmit = handleSubmit(async (values) => {
-    try {
-      await api("/admin/concerts", { method: "POST", body: values });
+  const create = useMutation({
+    ...createConcertMutation,
+    onSuccess: () => {
+      void queryClient.invalidateQueries(concertsQuery);
       toast.success("Create successfully");
       onCreated();
-    } catch (error) {
-      showFormError(error, setError);
-    }
+    },
   });
+  const onSubmit = handleSubmit((values) => create.mutate(values));
 
   return (
     <Card className="gap-6 py-6 [--card-spacing:--spacing(6)] sm:py-10 sm:[--card-spacing:--spacing(10)]">
@@ -122,11 +122,11 @@ export const CreateConcertForm: FC<CreateConcertFormProps> = ({
             <Button
               type="submit"
               size="lg"
-              disabled={pending}
-              aria-busy={pending}
+              disabled={create.isPending}
+              aria-busy={create.isPending}
               className="h-12 w-full px-6 text-lg bg-cta text-cta-foreground hover:bg-cta/90 sm:w-auto"
             >
-              {pending ? <Spinner className="size-5" /> : <Save />}
+              {create.isPending ? <Spinner className="size-5" /> : <Save />}
               Save
             </Button>
           </div>
