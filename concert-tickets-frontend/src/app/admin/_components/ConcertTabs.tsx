@@ -2,12 +2,16 @@
 
 import { type FC, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ConcertList } from "@/components/concerts/ConcertList";
 import { CreateConcertForm } from "./CreateConcertForm";
 
 const TAB_TRIGGER =
   "h-11 flex-none px-4 text-base sm:text-lg data-active:text-cta after:bg-cta";
 
-/** Overview (the concert list) and Create; a new concert brings you back to Overview. */
+/**
+ * Overview (the concert list) and Create; a new concert brings you back to
+ * Overview, which mounts the list again and so loads the new concert.
+ */
 export const ConcertTabs: FC = () => {
   const [tab, setTab] = useState("overview");
 
@@ -21,10 +25,8 @@ export const ConcertTabs: FC = () => {
           Create
         </TabsTrigger>
       </TabsList>
-      <TabsContent value="overview" className="text-base">
-        <p className="text-muted-foreground">
-          The concert list is coming soon.
-        </p>
+      <TabsContent value="overview">
+        <ConcertList />
       </TabsContent>
       <TabsContent value="create">
         <CreateConcertForm onCreated={() => setTab("overview")} />

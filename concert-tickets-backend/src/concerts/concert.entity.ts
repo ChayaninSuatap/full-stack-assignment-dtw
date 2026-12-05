@@ -45,3 +45,6 @@ export const toConcertResponse = (concert: Concert): ConcertResponse => {
     createdAt: concert.createdAt,
   };
 };
+
+/** A concert in the list, with the seats still free. */
+export type ConcertListItem = ConcertResponse & { availableSeats: number };

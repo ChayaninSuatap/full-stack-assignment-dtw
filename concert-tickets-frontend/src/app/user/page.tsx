@@ -1,11 +1,16 @@
 import type { FC } from "react";
 import type { Metadata } from "next";
-import { HomePlaceholder } from "@/components/HomePlaceholder";
+import { ConcertList } from "@/components/concerts/ConcertList";
 
 export const metadata: Metadata = { title: "Home" };
 
 const UserHomePage: FC = () => {
-  return <HomePlaceholder area="User" />;
+  return (
+    <>
+      <h1 className="sr-only">Concerts</h1>
+      <ConcertList />
+    </>
+  );
 };
 
 export default UserHomePage;
