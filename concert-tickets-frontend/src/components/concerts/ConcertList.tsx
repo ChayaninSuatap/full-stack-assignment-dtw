@@ -4,10 +4,13 @@ import type { FC } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PageLoading } from "@/components/PageLoading";
 import { concertsQuery } from "@/services/concerts-query";
+import { meQuery } from "@/services/me-query";
 import { ConcertCard } from "./ConcertCard";
+import { ReserveButton } from "./ReserveButton";
 
 export const ConcertList: FC = () => {
   const { data: concerts, error } = useQuery(concertsQuery);
+  const { data: me } = useQuery(meQuery);
 
   if (error) {
     return (
@@ -23,7 +26,9 @@ export const ConcertList: FC = () => {
   return (
     <section aria-label="Concerts" className="flex flex-col gap-6">
       {concerts.map((concert) => (
-        <ConcertCard key={concert.id} concert={concert} />
+        <ConcertCard key={concert.id} concert={concert}>
+          {me?.role === "USER" && <ReserveButton concert={concert} />}
+        </ConcertCard>
       ))}
     </section>
   );

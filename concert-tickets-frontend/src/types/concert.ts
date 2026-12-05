@@ -4,6 +4,7 @@ export interface Concert {
   name: string;
   description: string;
   totalSeats: number;
-  availableSeats: number;
+  /** The signed-in user holds an active reservation (always false for ADMIN). */
+  isReservedByMe: boolean;
   createdAt: string;
 }

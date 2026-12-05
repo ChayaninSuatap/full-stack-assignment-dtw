@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { ConcertsModule } from './concerts/concerts.module.js';
 import { type Env, envSchema } from './config/env.schema.js';
 import { buildTypeOrmOptions } from './database/typeorm.options.js';
+import { ReservationsModule } from './reservations/reservations.module.js';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { buildTypeOrmOptions } from './database/typeorm.options.js';
     }),
     AuthModule,
     ConcertsModule,
+    ReservationsModule,
   ],
   controllers: [AppController],
   providers: [

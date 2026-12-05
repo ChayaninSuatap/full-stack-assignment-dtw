@@ -46,5 +46,5 @@ export const toConcertResponse = (concert: Concert): ConcertResponse => {
   };
 };
 
-/** A concert in the list, with the seats still free. */
-export type ConcertListItem = ConcertResponse & { availableSeats: number };
+/** A concert in the list, with whether the caller holds a seat at it. */
+export type ConcertListItem = ConcertResponse & { isReservedByMe: boolean };

@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { ReservationStatus } from '../reservations/reservation-status.enum.js';
+import { Reservation } from '../reservations/reservation.entity.js';
 import {
   Concert,
   type ConcertListItem,
@@ -13,6 +15,8 @@ import type { CreateConcertDto } from './concerts.dto.js';
 export class ConcertsService {
   constructor(
     @InjectRepository(Concert) private readonly concerts: Repository<Concert>,
+    @InjectRepository(Reservation)
+    private readonly reservations: Repository<Reservation>,
   ) {}
 
   async create(input: CreateConcertDto): Promise<ConcertResponse> {
@@ -20,13 +24,23 @@ export class ConcertsService {
     return toConcertResponse(concert);
   }
 
-  /** Soft-deleted concerts are skipped by `find`; full ones stay in the list. */
-  async findAll(): Promise<ConcertListItem[]> {
+  /**
+   * Soft-deleted concerts are skipped by `find`; full ones stay in the list
+   * (reserving one answers 409 "Concert is full").
+   */
+  async findAll(userId: string): Promise<ConcertListItem[]> {
     const concerts = await this.concerts.find({ order: { createdAt: 'DESC' } });
-    // No reservations yet (F3): every seat is still free
+
+    // Concerts the caller holds a seat at
+    const mine = await this.reservations.findBy({
+      userId,
+      status: ReservationStatus.ACTIVE,
+    });
+    const myConcertIds = new Set(mine.map((r) => r.concertId));
+
     return concerts.map((concert) => ({
       ...toConcertResponse(concert),
-      availableSeats: concert.totalSeats,
+      isReservedByMe: myConcertIds.has(concert.id),
     }));
   }
 }
