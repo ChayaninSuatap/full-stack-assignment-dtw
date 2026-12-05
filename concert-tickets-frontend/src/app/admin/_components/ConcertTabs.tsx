@@ -1,0 +1,34 @@
+"use client";
+
+import { type FC, useState } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CreateConcertForm } from "./CreateConcertForm";
+
+const TAB_TRIGGER =
+  "h-11 flex-none px-4 text-base sm:text-lg data-active:text-cta after:bg-cta";
+
+/** Overview (the concert list) and Create; a new concert brings you back to Overview. */
+export const ConcertTabs: FC = () => {
+  const [tab, setTab] = useState("overview");
+
+  return (
+    <Tabs value={tab} onValueChange={setTab} className="gap-6">
+      <TabsList variant="line" className="h-auto gap-4">
+        <TabsTrigger value="overview" className={TAB_TRIGGER}>
+          Overview
+        </TabsTrigger>
+        <TabsTrigger value="create" className={TAB_TRIGGER}>
+          Create
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="overview" className="text-base">
+        <p className="text-muted-foreground">
+          The concert list is coming soon.
+        </p>
+      </TabsContent>
+      <TabsContent value="create">
+        <CreateConcertForm onCreated={() => setTab("overview")} />
+      </TabsContent>
+    </Tabs>
+  );
+};

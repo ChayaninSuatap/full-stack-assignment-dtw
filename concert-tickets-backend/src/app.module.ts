@@ -4,6 +4,7 @@ import { APP_PIPE } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller.js';
 import { AuthModule } from './auth/auth.module.js';
+import { ConcertsModule } from './concerts/concerts.module.js';
 import { type Env, envSchema } from './config/env.schema.js';
 import { buildTypeOrmOptions } from './database/typeorm.options.js';
 
@@ -18,6 +19,7 @@ import { buildTypeOrmOptions } from './database/typeorm.options.js';
       }),
     }),
     AuthModule,
+    ConcertsModule,
   ],
   controllers: [AppController],
   providers: [
