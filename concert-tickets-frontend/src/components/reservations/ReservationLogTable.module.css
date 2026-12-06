@@ -1,0 +1,40 @@
+.frame {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+/* Figma draws lines between columns too: one rule for every cell
+   instead of a class on each <th> / <td>. */
+.table th,
+.table td {
+  padding-inline: var(--space-2);
+  border-right: 1px solid var(--border);
+}
+
+.table th {
+  height: var(--space-12);
+  font-weight: 600;
+}
+
+.table td {
+  padding-block: var(--space-3);
+  white-space: normal;
+}
+
+.table th:last-child,
+.table td:last-child {
+  border-right: 0;
+}
+
+/* Tablet and up (= Tailwind sm) */
+@media (min-width: 40rem) {
+  .table {
+    font-size: var(--font-size-base);
+  }
+
+  .table th,
+  .table td {
+    padding-inline: var(--space-4);
+  }
+}
