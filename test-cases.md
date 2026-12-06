@@ -132,6 +132,9 @@ Every API error: `{ statusCode, message, error }`. Validation errors: `message` 
 | SES-10 | Switch to User | As admin, click **Switch to User** | Logged out → `/login` with **Login as User** |
 | SES-11 | Other tab | Tab A and B logged in. Logout in A → focus B | B goes to `/login` |
 | SES-12 | Login in other tab | Tab B on `/login`. Log in on tab A → focus B | B goes to home |
+| SES-13 | Expired refresh token (API) | `POST /auth/refresh` with a refresh token past its 7 days | 401 "Session expired, please log in again". Cookies cleared |
+| SES-14 | Wrong token in refresh cookie (API) | Put the access token (or junk) in `refresh_token` → refresh / logout | Refresh 401. Logout 204 but revokes nothing |
+| SES-15 | Account deleted (API) | Delete the user row → `POST /auth/refresh` / `GET /auth/me` | Refresh 401 "Session expired, please log in again". Me 401 "User no longer exists" |
 
 ---
 
@@ -161,6 +164,10 @@ Every API error: `{ statusCode, message, error }`. Validation errors: `message` 
 | GRD-03 | Fake token | Edit `access_token` value | 401 "Invalid or expired access token" |
 | GRD-04 | Token signed with other secret | Make JWT with wrong secret, `role: ADMIN` | 401 |
 | GRD-05 | Route without `@Roles` | Any logged-in role on `GET /concerts` | Allowed |
+| GRD-06 | Expired access token | Call with an `access_token` past its 15 min | 401 "Invalid or expired access token" |
+| GRD-07 | Valid token | Call with a valid `access_token` | Request runs as the user in the token (`id`, `email`, `role`) |
+
+Automated: `concert-tickets-backend/test/routes.ts` is this table in code — add a new endpoint to both.
 
 ---
 
