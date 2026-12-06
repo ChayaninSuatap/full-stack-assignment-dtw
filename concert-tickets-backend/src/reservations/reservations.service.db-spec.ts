@@ -211,6 +211,130 @@ describe('ReservationsService', () => {
     });
   });
 
+  describe('findMyHistory', () => {
+    it('HIS-01 returns own logs with concert names, newest first', async () => {
+      await service.reserve(user1.id, jazz.id);
+      await service.reserve(user1.id, acoustic.id);
+
+      await expect(service.findMyHistory(user1.id)).resolves.toEqual([
+        {
+          id: expect.any(String),
+          action: ReservationAction.RESERVE,
+          createdAt: expect.any(Date),
+          concertName: 'Acoustic Sessions',
+        },
+        {
+          id: expect.any(String),
+          action: ReservationAction.RESERVE,
+          createdAt: expect.any(Date),
+          concertName: 'Bangkok Jazz Night',
+        },
+      ]);
+    });
+
+    it('HIS-02 each user sees only own rows', async () => {
+      await service.reserve(user1.id, jazz.id);
+      await service.reserve(user2.id, acoustic.id);
+
+      await expect(service.findMyHistory(user1.id)).resolves.toEqual([
+        expect.objectContaining({ concertName: 'Bangkok Jazz Night' }),
+      ]);
+      await expect(service.findMyHistory(user2.id)).resolves.toEqual([
+        expect.objectContaining({ concertName: 'Acoustic Sessions' }),
+      ]);
+      await expect(service.findMyHistory(user3.id)).resolves.toEqual([]);
+    });
+
+    it('HIS-03 reserve then cancel → CANCEL on top, then RESERVE', async () => {
+      await service.reserve(user1.id, jazz.id);
+      await service.cancel(user1.id, jazz.id);
+
+      const history = await service.findMyHistory(user1.id);
+      expect(history.map((h) => h.action)).toEqual([
+        ReservationAction.CANCEL,
+        ReservationAction.RESERVE,
+      ]);
+    });
+
+    it('HIS-04 a deleted concert keeps its name', async () => {
+      await service.reserve(user1.id, jazz.id);
+      await db.getRepository(Concert).softDelete(jazz.id);
+
+      await expect(service.findMyHistory(user1.id)).resolves.toEqual([
+        expect.objectContaining({ concertName: 'Bangkok Jazz Night' }),
+      ]);
+    });
+  });
+
+  describe('findAllHistory', () => {
+    it('AUD-01 returns every user’s logs, newest first', async () => {
+      await service.reserve(user1.id, jazz.id);
+      await service.reserve(user2.id, acoustic.id);
+      await service.cancel(user1.id, jazz.id);
+
+      const history = await service.findAllHistory();
+      expect(history.map((h) => [h.action, h.concertName])).toEqual([
+        [ReservationAction.CANCEL, 'Bangkok Jazz Night'],
+        [ReservationAction.RESERVE, 'Acoustic Sessions'],
+        [ReservationAction.RESERVE, 'Bangkok Jazz Night'],
+      ]);
+    });
+
+    it('AUD-02 shows the user’s name, not email', async () => {
+      const sara = await createUser(db, { name: 'Sara Somchai' });
+      await service.reserve(sara.id, jazz.id);
+
+      await expect(service.findAllHistory()).resolves.toEqual([
+        {
+          id: expect.any(String),
+          action: ReservationAction.RESERVE,
+          createdAt: expect.any(Date),
+          concertName: 'Bangkok Jazz Night',
+          userName: 'Sara Somchai',
+        },
+      ]);
+    });
+
+    it('AUD-03 a deleted concert keeps its name', async () => {
+      await service.reserve(user1.id, jazz.id);
+      await db.getRepository(Concert).softDelete(jazz.id);
+
+      await expect(service.findAllHistory()).resolves.toEqual([
+        expect.objectContaining({ concertName: 'Bangkok Jazz Night' }),
+      ]);
+    });
+  });
+
+  describe('getStats', () => {
+    it('STA-02 seats and active reservations skip deleted concerts; cancels count all', async () => {
+      const deleted = await createConcert(db, { totalSeats: 50 });
+      await service.reserve(user1.id, jazz.id);
+      await service.reserve(user2.id, acoustic.id);
+      await service.reserve(user3.id, acoustic.id);
+      await service.cancel(user3.id, acoustic.id);
+      await service.reserve(user1.id, deleted.id);
+      await service.cancel(user1.id, deleted.id);
+      await service.reserve(user1.id, deleted.id);
+      await db.getRepository(Concert).softDelete(deleted.id);
+
+      await expect(service.getStats()).resolves.toEqual({
+        totalSeats: 102, // jazz 100 + acoustic 2
+        reserved: 2, // user1 jazz + user2 acoustic
+        cancelled: 2, // user3 acoustic + user1 on the deleted concert
+      });
+    });
+
+    it('STA-02 no concerts left → all zero', async () => {
+      await db.getRepository(Concert).softDelete([jazz.id, acoustic.id]);
+
+      await expect(service.getStats()).resolves.toEqual({
+        totalSeats: 0,
+        reserved: 0,
+        cancelled: 0,
+      });
+    });
+  });
+
   describe('concurrency', () => {
     const users = (count: number) =>
       Promise.all(Array.from({ length: count }, () => createUser(db)));
