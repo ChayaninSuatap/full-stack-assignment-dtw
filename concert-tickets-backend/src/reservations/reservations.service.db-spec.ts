@@ -162,6 +162,55 @@ describe('ReservationsService', () => {
     });
   });
 
+  describe('cancel', () => {
+    const NO_RESERVATION = new NotFoundException('Reservation not found');
+    const cancels = async () =>
+      (await logs()).filter((l) => l.action === ReservationAction.CANCEL);
+
+    it('CAN-02 cancels the seat, frees it and writes a CANCEL log', async () => {
+      const { id } = await service.reserve(user1.id, jazz.id);
+
+      await expect(service.cancel(user1.id, jazz.id)).resolves.toBeUndefined();
+
+      await expect(
+        db.getRepository(Reservation).findOneBy({ id }),
+      ).resolves.toMatchObject({
+        status: ReservationStatus.CANCELLED,
+        cancelledAt: expect.any(Date),
+      });
+      await expect(active(jazz.id)).resolves.toHaveLength(0);
+      await expect(cancels()).resolves.toEqual([
+        expect.objectContaining({ userId: user1.id, concertId: jazz.id }),
+      ]);
+    });
+
+    it('CAN-03 no active reservation → 404, no log written', async () => {
+      await expect(service.cancel(user1.id, jazz.id)).rejects.toThrow(
+        NO_RESERVATION,
+      );
+
+      // An already cancelled seat is not active either
+      await service.reserve(user1.id, jazz.id);
+      await service.cancel(user1.id, jazz.id);
+      await expect(service.cancel(user1.id, jazz.id)).rejects.toThrow(
+        NO_RESERVATION,
+      );
+      await expect(cancels()).resolves.toHaveLength(1);
+    });
+
+    it("CAN-04 cannot cancel another user's seat → 404", async () => {
+      await service.reserve(user1.id, jazz.id);
+
+      await expect(service.cancel(user2.id, jazz.id)).rejects.toThrow(
+        NO_RESERVATION,
+      );
+      await expect(active(jazz.id)).resolves.toEqual([
+        expect.objectContaining({ userId: user1.id }),
+      ]);
+      await expect(cancels()).resolves.toHaveLength(0);
+    });
+  });
+
   describe('concurrency', () => {
     const users = (count: number) =>
       Promise.all(Array.from({ length: count }, () => createUser(db)));

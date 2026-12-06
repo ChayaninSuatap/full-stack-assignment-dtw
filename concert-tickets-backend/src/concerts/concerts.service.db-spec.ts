@@ -1,9 +1,15 @@
+import { NotFoundException } from '@nestjs/common';
 import { createConcert, createUser } from '../../test/factories.js';
 import { useTestDb } from '../../test/test-db.js';
+import { ReservationLog } from '../reservations/reservation-log.entity.js';
 import { ReservationStatus } from '../reservations/reservation-status.enum.js';
 import { Reservation } from '../reservations/reservation.entity.js';
+import { ReservationsService } from '../reservations/reservations.service.js';
 import { Concert } from './concert.entity.js';
 import { ConcertsService } from './concerts.service.js';
+
+const MISSING = '99999999-9999-4999-8999-999999999999';
+const CONCERT_NOT_FOUND = new NotFoundException('Concert not found');
 
 const input = {
   name: 'Bangkok Jazz Night',
@@ -128,6 +134,57 @@ describe('ConcertsService', () => {
         createdAt: jazz.createdAt,
         isReservedByMe: false,
       });
+    });
+  });
+
+  describe('delete', () => {
+    it('DEL-02 soft-deletes: the row stays with deletedAt set', async () => {
+      const jazz = await createConcert(db);
+
+      await expect(service.delete(jazz.id)).resolves.toBeUndefined();
+
+      const concerts = db.getRepository(Concert);
+      await expect(concerts.findOneBy({ id: jazz.id })).resolves.toBeNull();
+      await expect(
+        concerts.findOne({ where: { id: jazz.id }, withDeleted: true }),
+      ).resolves.toMatchObject({ deletedAt: expect.any(Date) });
+    });
+
+    it('DEL-03 deleting twice or a missing id → 404', async () => {
+      const jazz = await createConcert(db);
+      await service.delete(jazz.id);
+
+      await expect(service.delete(jazz.id)).rejects.toThrow(CONCERT_NOT_FOUND);
+      await expect(service.delete(MISSING)).rejects.toThrow(CONCERT_NOT_FOUND);
+    });
+
+    it('DEL-04 after delete: hidden, not reservable, history keeps its name', async () => {
+      const reservations = new ReservationsService(
+        db,
+        db.getRepository(ReservationLog),
+      );
+      const jazz = await createConcert(db);
+      const [user1, user2] = await Promise.all([
+        createUser(db, { name: 'Sara Somchai' }),
+        createUser(db),
+      ]);
+      await reservations.reserve(user1.id, jazz.id);
+
+      await service.delete(jazz.id);
+
+      await expect(service.findAll(user1.id)).resolves.toEqual([]);
+      await expect(reservations.reserve(user2.id, jazz.id)).rejects.toThrow(
+        CONCERT_NOT_FOUND,
+      );
+      await expect(reservations.findMyHistory(user1.id)).resolves.toEqual([
+        expect.objectContaining({ concertName: jazz.name }),
+      ]);
+      await expect(reservations.findAllHistory()).resolves.toEqual([
+        expect.objectContaining({
+          concertName: jazz.name,
+          userName: 'Sara Somchai',
+        }),
+      ]);
     });
   });
 });
