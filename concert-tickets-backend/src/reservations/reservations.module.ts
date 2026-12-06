@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AdminReservationsController } from './admin-reservations.controller.js';
 import { MyReservationsController } from './my-reservations.controller.js';
 import { ReservationLog } from './reservation-log.entity.js';
 import { Reservation } from './reservation.entity.js';
@@ -8,7 +9,11 @@ import { ReservationsService } from './reservations.service.js';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Reservation, ReservationLog])],
-  controllers: [ReservationsController, MyReservationsController],
+  controllers: [
+    ReservationsController,
+    MyReservationsController,
+    AdminReservationsController,
+  ],
   providers: [ReservationsService],
 })
 export class ReservationsModule {}

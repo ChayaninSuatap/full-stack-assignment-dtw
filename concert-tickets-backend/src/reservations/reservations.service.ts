@@ -8,8 +8,10 @@ import { DataSource, Repository } from 'typeorm';
 import { Concert } from '../concerts/concert.entity.js';
 import { ReservationAction } from './reservation-action.enum.js';
 import {
+  type AdminReservationLogResponse,
   ReservationLog,
   type ReservationLogResponse,
+  toAdminReservationLogResponse,
   toReservationLogResponse,
 } from './reservation-log.entity.js';
 import { ReservationStatus } from './reservation-status.enum.js';
@@ -99,5 +101,15 @@ export class ReservationsService {
       order: { createdAt: 'DESC' },
     });
     return logs.map(toReservationLogResponse);
+  }
+
+  /** Every user's reserve / cancel log (audit trail), newest first. */
+  async findAllHistory(): Promise<AdminReservationLogResponse[]> {
+    const logs = await this.logs.find({
+      relations: { user: true, concert: true },
+      withDeleted: true,
+      order: { createdAt: 'DESC' },
+    });
+    return logs.map(toAdminReservationLogResponse);
   }
 }

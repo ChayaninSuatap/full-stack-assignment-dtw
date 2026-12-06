@@ -58,3 +58,15 @@ export const toReservationLogResponse = (
     concertName: log.concert.name,
   };
 };
+
+/** Admin audit row: also who did it. */
+export type AdminReservationLogResponse = ReservationLogResponse & {
+  userName: string;
+};
+
+/** Needs `user` and `concert` loaded (deleted concerts included). */
+export const toAdminReservationLogResponse = (
+  log: ReservationLog,
+): AdminReservationLogResponse => {
+  return { ...toReservationLogResponse(log), userName: log.user.name };
+};
