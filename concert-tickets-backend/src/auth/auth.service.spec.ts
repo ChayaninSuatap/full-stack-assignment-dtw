@@ -107,7 +107,7 @@ describe('AuthService', () => {
     });
 
     it.each([Role.USER, Role.ADMIN])(
-      'LOG-08 access token carries sub, email and role (%s)',
+      'LOG-04 access token carries sub, email and role (%s)',
       async (role) => {
         users.findByEmailWithPassword.mockResolvedValue(row({ role }));
 
@@ -124,7 +124,7 @@ describe('AuthService', () => {
       },
     );
 
-    it('LOG-03 wrong password → 401 "Invalid email or password"', async () => {
+    it('LOG-02 wrong password → 401 "Invalid email or password"', async () => {
       users.findByEmailWithPassword.mockResolvedValue(row());
 
       await expect(
@@ -132,7 +132,7 @@ describe('AuthService', () => {
       ).rejects.toThrow(new UnauthorizedException('Invalid email or password'));
     });
 
-    it('LOG-04 unknown email → the same 401 as a wrong password', async () => {
+    it('LOG-02 unknown email → the same 401 as a wrong password', async () => {
       users.findByEmailWithPassword.mockResolvedValue(null);
 
       await expect(
@@ -172,7 +172,7 @@ describe('AuthService', () => {
       ).rejects.toThrow(SESSION_EXPIRED);
     });
 
-    it('SES-08 an expired refresh token → 401', async () => {
+    it('SES-05 an expired refresh token → 401', async () => {
       const expired = await jwt.signAsync(
         { sub: user.id, ver: 0 },
         { secret: testEnv.JWT_REFRESH_SECRET, expiresIn: -60 }, // a minute ago

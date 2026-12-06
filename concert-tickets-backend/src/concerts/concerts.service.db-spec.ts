@@ -90,18 +90,7 @@ describe('ConcertsService', () => {
       ]);
     });
 
-    it('LIST-03 leaves soft-deleted concerts out', async () => {
-      const jazz = await createConcert(db);
-      const deleted = await createConcert(db, { name: 'Indie Rock Live' });
-      await db.getRepository(Concert).softDelete(deleted.id);
-      const user = await createUser(db);
-
-      const list = await service.findAll(user.id);
-
-      expect(list.map((c) => c.id)).toEqual([jazz.id]);
-    });
-
-    it("LIST-04 flags only the caller's active reservations", async () => {
+    it("LIST-03 flags only the caller's active reservations", async () => {
       const jazz = await createConcert(db);
       const indie = await createConcert(db, { name: 'Indie Rock Live' });
       const [user1, user2] = await Promise.all([
@@ -120,7 +109,7 @@ describe('ConcertsService', () => {
       expect(flags(user2List)).toEqual({ [jazz.id]: false, [indie.id]: false });
     });
 
-    it('LIST-07 returns the list item shape (no deletedAt)', async () => {
+    it('LIST-05 returns the list item shape (no deletedAt)', async () => {
       const jazz = await createConcert(db);
       const user = await createUser(db);
 
@@ -138,7 +127,7 @@ describe('ConcertsService', () => {
   });
 
   describe('delete', () => {
-    it('DEL-02 soft-deletes: the row stays with deletedAt set', async () => {
+    it('DEL-01 soft-deletes: the row stays with deletedAt set', async () => {
       const jazz = await createConcert(db);
 
       await expect(service.delete(jazz.id)).resolves.toBeUndefined();
@@ -150,7 +139,7 @@ describe('ConcertsService', () => {
       ).resolves.toMatchObject({ deletedAt: expect.any(Date) });
     });
 
-    it('DEL-03 deleting twice or a missing id → 404', async () => {
+    it('DEL-02 deleting twice or a missing id → 404', async () => {
       const jazz = await createConcert(db);
       await service.delete(jazz.id);
 
@@ -158,7 +147,7 @@ describe('ConcertsService', () => {
       await expect(service.delete(MISSING)).rejects.toThrow(CONCERT_NOT_FOUND);
     });
 
-    it('DEL-04 after delete: hidden, not reservable, history keeps its name', async () => {
+    it('DEL-03 after delete: hidden, not reservable, history keeps its name', async () => {
       const reservations = new ReservationsService(
         db,
         db.getRepository(ReservationLog),

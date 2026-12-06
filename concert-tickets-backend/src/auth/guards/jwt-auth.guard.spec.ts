@@ -43,19 +43,15 @@ describe('JwtAuthGuard', () => {
   );
 
   it.each(routes.filter((route) => !route.isPublic))(
-    'GRD-01 guest → $name is 401',
+    'GRD-01 guest → $name is 401 "Not logged in"',
     async (route) => {
-      await expect(asGuest(route)).rejects.toThrow(UnauthorizedException);
+      await expect(asGuest(route)).rejects.toThrow(
+        new UnauthorizedException('Not logged in'),
+      );
     },
   );
 
-  it('GRD-02 no cookie → 401 "Not logged in"', async () => {
-    await expect(callWith({}).result).rejects.toThrow(
-      new UnauthorizedException('Not logged in'),
-    );
-  });
-
-  it('GRD-03 an edited token → 401', async () => {
+  it('GRD-02 an edited token → 401', async () => {
     const token = await jwt.signAsync(payload);
     const [header, , signature] = token.split('.');
     const forged = Buffer.from(
@@ -69,7 +65,7 @@ describe('JwtAuthGuard', () => {
     );
   });
 
-  it('GRD-04 a token signed with another secret → 401', async () => {
+  it('GRD-02 a token signed with another secret → 401', async () => {
     const token = await jwt.signAsync(
       { ...payload, role: Role.ADMIN },
       { secret: 'someone-elses-secret-with-at-least-32-chars' },
@@ -80,7 +76,7 @@ describe('JwtAuthGuard', () => {
     );
   });
 
-  it('GRD-05 an expired token → 401', async () => {
+  it('GRD-02 an expired token → 401', async () => {
     const token = await jwt.signAsync(payload, { expiresIn: -60 });
 
     await expect(callWith({ access_token: token }).result).rejects.toThrow(
@@ -88,7 +84,7 @@ describe('JwtAuthGuard', () => {
     );
   });
 
-  it('GRD-06 a valid token lets the request in as that user', async () => {
+  it('GRD-03 a valid token lets the request in as that user', async () => {
     const { request, result } = callWith({
       access_token: await jwt.signAsync(payload),
     });

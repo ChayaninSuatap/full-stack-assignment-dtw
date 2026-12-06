@@ -63,7 +63,7 @@ describe('AuthController', () => {
     });
   };
 
-  it('LOG-07 login sets both cookies; the body is only { user }', async () => {
+  it('LOG-04 login sets both cookies; the body is only { user }', async () => {
     auth.login.mockResolvedValue(session);
 
     const body = await controller.login(
@@ -100,7 +100,7 @@ describe('AuthController', () => {
     expectSessionCookies();
   });
 
-  it('SES-08 refresh that fails clears both cookies and answers 401', async () => {
+  it('SES-05 refresh that fails clears both cookies and answers 401', async () => {
     const error = new UnauthorizedException(
       'Session expired, please log in again',
     );

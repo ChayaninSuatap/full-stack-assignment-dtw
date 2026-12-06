@@ -106,34 +106,14 @@ describe('ReservationsService', () => {
       await expect(logs()).resolves.toHaveLength(2);
     });
 
-    it('RES-04 takes the last seat, then the next user → 409', async () => {
-      await service.reserve(user1.id, acoustic.id);
-
-      await expect(
-        service.reserve(user2.id, acoustic.id),
-      ).resolves.toMatchObject({ concertId: acoustic.id });
-      await expect(service.reserve(user3.id, acoustic.id)).rejects.toThrow(
-        CONCERT_FULL,
-      );
-    });
-
-    it('RES-05 concert not found → 404', async () => {
+    it('RES-04 concert not found → 404', async () => {
       await expect(service.reserve(user1.id, MISSING)).rejects.toThrow(
         new NotFoundException('Concert not found'),
       );
       await expect(logs()).resolves.toHaveLength(0);
     });
 
-    it('RES-06 deleted concert → 404', async () => {
-      await db.getRepository(Concert).softDelete(jazz.id);
-
-      await expect(service.reserve(user1.id, jazz.id)).rejects.toThrow(
-        new NotFoundException('Concert not found'),
-      );
-      await expect(active(jazz.id)).resolves.toHaveLength(0);
-    });
-
-    it('RES-08 can reserve again after cancel', async () => {
+    it('RES-06 can reserve again after cancel', async () => {
       await service.reserve(user1.id, jazz.id);
       await service.cancel(user1.id, jazz.id);
 
@@ -149,7 +129,7 @@ describe('ReservationsService', () => {
       ]);
     });
 
-    it('RES-09 a cancelled seat frees space at a full concert', async () => {
+    it('RES-07 a cancelled seat frees space at a full concert', async () => {
       await service.reserve(user1.id, acoustic.id);
       await service.reserve(user2.id, acoustic.id);
       await service.cancel(user1.id, acoustic.id);
@@ -167,7 +147,7 @@ describe('ReservationsService', () => {
     const cancels = async () =>
       (await logs()).filter((l) => l.action === ReservationAction.CANCEL);
 
-    it('CAN-02 cancels the seat, frees it and writes a CANCEL log', async () => {
+    it('CAN-01 cancels the seat, frees it and writes a CANCEL log', async () => {
       const { id } = await service.reserve(user1.id, jazz.id);
 
       await expect(service.cancel(user1.id, jazz.id)).resolves.toBeUndefined();
@@ -184,7 +164,7 @@ describe('ReservationsService', () => {
       ]);
     });
 
-    it('CAN-03 no active reservation → 404, no log written', async () => {
+    it('CAN-02 no active reservation → 404, no log written', async () => {
       await expect(service.cancel(user1.id, jazz.id)).rejects.toThrow(
         NO_RESERVATION,
       );
@@ -198,7 +178,7 @@ describe('ReservationsService', () => {
       await expect(cancels()).resolves.toHaveLength(1);
     });
 
-    it("CAN-04 cannot cancel another user's seat → 404", async () => {
+    it("CAN-03 cannot cancel another user's seat → 404", async () => {
       await service.reserve(user1.id, jazz.id);
 
       await expect(service.cancel(user2.id, jazz.id)).rejects.toThrow(
@@ -245,7 +225,7 @@ describe('ReservationsService', () => {
       await expect(service.findMyHistory(user3.id)).resolves.toEqual([]);
     });
 
-    it('HIS-03 reserve then cancel → CANCEL on top, then RESERVE', async () => {
+    it('HIS-01 reserve then cancel → CANCEL on top, then RESERVE', async () => {
       await service.reserve(user1.id, jazz.id);
       await service.cancel(user1.id, jazz.id);
 
@@ -253,15 +233,6 @@ describe('ReservationsService', () => {
       expect(history.map((h) => h.action)).toEqual([
         ReservationAction.CANCEL,
         ReservationAction.RESERVE,
-      ]);
-    });
-
-    it('HIS-04 a deleted concert keeps its name', async () => {
-      await service.reserve(user1.id, jazz.id);
-      await db.getRepository(Concert).softDelete(jazz.id);
-
-      await expect(service.findMyHistory(user1.id)).resolves.toEqual([
-        expect.objectContaining({ concertName: 'Bangkok Jazz Night' }),
       ]);
     });
   });
@@ -280,7 +251,7 @@ describe('ReservationsService', () => {
       ]);
     });
 
-    it('AUD-02 shows the user’s name, not email', async () => {
+    it('AUD-01 shows the user’s name, not email', async () => {
       const sara = await createUser(db, { name: 'Sara Somchai' });
       await service.reserve(sara.id, jazz.id);
 
@@ -292,15 +263,6 @@ describe('ReservationsService', () => {
           concertName: 'Bangkok Jazz Night',
           userName: 'Sara Somchai',
         },
-      ]);
-    });
-
-    it('AUD-03 a deleted concert keeps its name', async () => {
-      await service.reserve(user1.id, jazz.id);
-      await db.getRepository(Concert).softDelete(jazz.id);
-
-      await expect(service.findAllHistory()).resolves.toEqual([
-        expect.objectContaining({ concertName: 'Bangkok Jazz Night' }),
       ]);
     });
   });

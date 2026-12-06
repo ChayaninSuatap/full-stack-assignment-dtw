@@ -50,7 +50,7 @@ describe('ReservationsController', () => {
       expect(reservations.reserve).toHaveBeenCalledWith('u1', JAZZ);
     });
 
-    it('RES-07 bad concert id → 400', async () => {
+    it('RES-05 bad concert id → 400', async () => {
       await expect(parseId('reserve', 'abc')).rejects.toThrow(
         BadRequestException,
       );

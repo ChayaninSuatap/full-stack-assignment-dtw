@@ -33,7 +33,7 @@ describe('UsersService.create', () => {
     ).resolves.toMatchObject({ passwordHash: 'hash', tokenVersion: 0 });
   });
 
-  it('REG-06 a taken email (unique violation) → 409', async () => {
+  it('REG-04 a taken email (unique violation) → 409', async () => {
     await service.create(input);
 
     await expect(
@@ -42,7 +42,7 @@ describe('UsersService.create', () => {
     await expect(db.getRepository(User).count()).resolves.toBe(1);
   });
 
-  it('REG-06 any other database error is not turned into 409', async () => {
+  it('REG-04 any other database error is not turned into 409', async () => {
     // name is varchar(100): Postgres rejects it with 22001, not 23505
     await expect(
       service.create({ ...input, name: 'x'.repeat(101) }),
