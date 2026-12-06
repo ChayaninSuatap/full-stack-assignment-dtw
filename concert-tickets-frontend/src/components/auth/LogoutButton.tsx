@@ -20,13 +20,13 @@ export const LogoutButton: FC<LogoutButtonProps> = ({ className }) => {
   return (
     <Button
       type="button"
-      variant="outline"
+      variant="ghost"
       size="lg"
       className={className}
       onClick={() => logout.mutate()}
       disabled={logout.isPending || logout.isSuccess}
     >
-      <LogOut />
+      <LogOut className="size-5" />
       Logout
     </Button>
   );

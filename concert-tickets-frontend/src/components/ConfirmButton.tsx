@@ -26,6 +26,8 @@ interface ConfirmButtonProps {
   /** What is affected, shown quoted under the title (e.g. the concert name). */
   subject: string;
   confirmLabel: string;
+  /** Text of the button that closes the dialog. */
+  dismissLabel: string;
   onConfirm: () => void;
 }
 
@@ -37,6 +39,7 @@ export const ConfirmButton: FC<ConfirmButtonProps> = ({
   title,
   subject,
   confirmLabel,
+  dismissLabel,
   onConfirm,
 }) => {
   return (
@@ -70,7 +73,7 @@ export const ConfirmButton: FC<ConfirmButtonProps> = ({
         </AlertDialogHeader>
         <AlertDialogFooter className="m-0 border-0 bg-transparent p-0">
           <AlertDialogCancel size="lg" className="h-11">
-            No
+            {dismissLabel}
           </AlertDialogCancel>
           <AlertDialogAction
             size="lg"

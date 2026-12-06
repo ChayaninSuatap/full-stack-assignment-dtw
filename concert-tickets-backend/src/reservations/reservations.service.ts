@@ -21,6 +21,13 @@ import {
   toReservationResponse,
 } from './reservation.entity.js';
 
+/** Admin home summary: seats on sale, seats taken now, cancels ever made. */
+export type AdminStatsResponse = {
+  totalSeats: number;
+  reserved: number;
+  cancelled: number;
+};
+
 @Injectable()
 export class ReservationsService {
   constructor(
@@ -111,5 +118,26 @@ export class ReservationsService {
       order: { createdAt: 'DESC' },
     });
     return logs.map(toAdminReservationLogResponse);
+  }
+
+  /**
+   * `totalSeats` and `reserved` cover concerts that are not deleted;
+   * `cancelled` counts every cancel in the log.
+   */
+  async getStats(): Promise<AdminStatsResponse> {
+    const { manager } = this.dataSource;
+    const [totalSeats, reserved, cancelled] = await Promise.all([
+      manager.sum(Concert, 'totalSeats'),
+      manager
+        .createQueryBuilder(Reservation, 'reservation')
+        .innerJoin('reservation.concert', 'concert')
+        .where('reservation.status = :status', {
+          status: ReservationStatus.ACTIVE,
+        })
+        .andWhere('concert.deletedAt IS NULL')
+        .getCount(),
+      this.logs.countBy({ action: ReservationAction.CANCEL }),
+    ]);
+    return { totalSeats: totalSeats ?? 0, reserved, cancelled };
   }
 }

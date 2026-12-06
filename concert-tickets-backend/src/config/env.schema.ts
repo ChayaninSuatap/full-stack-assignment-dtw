@@ -31,6 +31,10 @@ export const envSchema = z
   .refine((env) => env.JWT_REFRESH_SECRET !== env.JWT_SECRET, {
     message: 'JWT_REFRESH_SECRET must differ from JWT_SECRET',
     path: ['JWT_REFRESH_SECRET'],
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || env.COOKIE_SECURE, {
+    message: 'COOKIE_SECURE must be true in production',
+    path: ['COOKIE_SECURE'],
   });
 
 export type Env = z.infer<typeof envSchema>;

@@ -37,7 +37,8 @@
   /* Colors (app-only) */
   --cta: #1692ec; /* bright blue: form submit buttons (login / sign up) */
   --cta-foreground: #ffffff;
-  --success: #00a58b;
+  --success: #00a58b; /* admin summary: Reserve */
+  --success-foreground: #ffffff;
 
   /* Spacing — 8px grid */
   --space-1: 0.25rem; /* 4 */
@@ -90,6 +91,7 @@
   --color-cta: var(--cta);
   --color-cta-foreground: var(--cta-foreground);
   --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
 
   --font-sans:
     var(--font-roboto), system-ui, -apple-system, "Segoe UI", sans-serif;

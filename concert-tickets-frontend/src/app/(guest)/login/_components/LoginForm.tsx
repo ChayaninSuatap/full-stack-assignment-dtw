@@ -51,7 +51,7 @@ export const LoginForm: FC = () => {
 
   const submitLabel =
     portal === "ADMIN"
-      ? "Login as Admin"
+      ? "Login as Administrator"
       : portal === "USER"
         ? "Login as User"
         : "Login";

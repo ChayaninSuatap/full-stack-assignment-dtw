@@ -18,6 +18,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { createConcertSchema } from "@/lib/form-schemas/create-concert";
+import { adminStatsQuery } from "@/services/admin-stats-query";
 import { concertsQuery } from "@/services/concerts-query";
 import { createConcertMutation } from "../_services/create-concert-mutation";
 
@@ -42,6 +43,7 @@ export const CreateConcertForm: FC<CreateConcertFormProps> = ({
     ...createConcertMutation,
     onSuccess: () => {
       void queryClient.invalidateQueries(concertsQuery);
+      void queryClient.invalidateQueries(adminStatsQuery);
       toast.success("Create successfully");
       onCreated();
     },

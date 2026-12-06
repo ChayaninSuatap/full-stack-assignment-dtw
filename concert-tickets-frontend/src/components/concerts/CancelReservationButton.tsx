@@ -32,7 +32,8 @@ export const CancelReservationButton: FC<CancelReservationButtonProps> = ({
       pending={cancel.isPending}
       title="Are you sure to cancel?"
       subject={concert.name}
-      confirmLabel="Yes, cancel"
+      confirmLabel="Yes, Cancel"
+      dismissLabel="No"
       onConfirm={() => cancel.mutate(concert.id)}
     />
   );

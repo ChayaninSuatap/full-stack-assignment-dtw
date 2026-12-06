@@ -3,6 +3,7 @@
 import type { FC } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PageLoading } from "@/components/PageLoading";
+import { formatDateTime } from "@/lib/format-date-time";
 import {
   Table,
   TableBody,
@@ -14,6 +15,10 @@ import {
 import { adminReservationsQuery } from "../_services/admin-reservations-query";
 
 const actionLabel = { RESERVE: "Reserve", CANCEL: "Cancel" };
+
+// Lines between columns too (Figma)
+const HEAD = "h-12 border-r px-2 font-semibold last:border-r-0 sm:px-4";
+const CELL = "border-r px-2 py-3 whitespace-normal last:border-r-0 sm:px-4";
 
 export const AuditTable: FC = () => {
   const { data: logs, error } = useQuery(adminReservationsQuery);
@@ -36,29 +41,23 @@ export const AuditTable: FC = () => {
       <Table className="sm:text-base">
         <TableHeader>
           <TableRow>
-            <TableHead className="h-12 px-2 sm:px-4">Date time</TableHead>
-            <TableHead className="h-12 px-2 sm:px-4">Username</TableHead>
-            <TableHead className="h-12 px-2 sm:px-4">Concert name</TableHead>
-            <TableHead className="h-12 px-2 sm:px-4">Action</TableHead>
+            <TableHead className={HEAD}>Date time</TableHead>
+            <TableHead className={HEAD}>Username</TableHead>
+            <TableHead className={HEAD}>Concert name</TableHead>
+            <TableHead className={HEAD}>Action</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {logs.map((log) => (
             <TableRow key={log.id}>
-              <TableCell className="px-2 py-3 whitespace-normal sm:px-4">
+              <TableCell className={CELL}>
                 <time dateTime={log.createdAt}>
-                  {new Date(log.createdAt).toLocaleString("en-GB")}
+                  {formatDateTime(log.createdAt)}
                 </time>
               </TableCell>
-              <TableCell className="px-2 py-3 whitespace-normal sm:px-4">
-                {log.userName}
-              </TableCell>
-              <TableCell className="px-2 py-3 whitespace-normal sm:px-4">
-                {log.concertName}
-              </TableCell>
-              <TableCell className="px-2 py-3 sm:px-4">
-                {actionLabel[log.action]}
-              </TableCell>
+              <TableCell className={CELL}>{log.userName}</TableCell>
+              <TableCell className={CELL}>{log.concertName}</TableCell>
+              <TableCell className={CELL}>{actionLabel[log.action]}</TableCell>
             </TableRow>
           ))}
         </TableBody>

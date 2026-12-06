@@ -52,6 +52,7 @@ const LandingPage: FC = () => {
             description="Create and remove concerts, keep an eye on seat counts, and review the full reservation history of every user."
             cta="Enter Portal"
             portal="ADMIN"
+            inverted
           />
         </section>
 
