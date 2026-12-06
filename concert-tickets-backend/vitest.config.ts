@@ -8,6 +8,19 @@ export default defineConfig({
     globals: true,
     passWithNoTests: true,
     root: './',
-    include: ['**/*.spec.ts'],
+    projects: [
+      { extends: true, test: { name: 'unit', include: ['**/*.spec.ts'] } },
+      {
+        extends: true,
+        test: {
+          // Services against a real Postgres (TEST_DATABASE_URL)
+          name: 'db',
+          include: ['**/*.db-spec.ts'],
+          globalSetup: ['test/global-setup.ts'],
+          // One file at a time: they share the database and empty it per test
+          fileParallelism: false,
+        },
+      },
+    ],
   },
 });

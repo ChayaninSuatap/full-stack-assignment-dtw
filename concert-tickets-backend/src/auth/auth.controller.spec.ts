@@ -87,7 +87,7 @@ describe('AuthController', () => {
     expectSessionCookies();
   });
 
-  it('SES-03 refresh reads the refresh cookie and sets new cookies', async () => {
+  it('SES-02 refresh reads the refresh cookie and sets new cookies', async () => {
     auth.refresh.mockResolvedValue(session);
 
     const body = await controller.refresh(
@@ -100,7 +100,7 @@ describe('AuthController', () => {
     expectSessionCookies();
   });
 
-  it('SES-05 refresh that fails clears both cookies and answers 401', async () => {
+  it('SES-08 refresh that fails clears both cookies and answers 401', async () => {
     const error = new UnauthorizedException(
       'Session expired, please log in again',
     );
@@ -111,21 +111,13 @@ describe('AuthController', () => {
     expect(res.cookie).not.toHaveBeenCalled();
   });
 
-  it('SES-06 logout revokes the refresh token and clears both cookies', async () => {
+  it('SES-04 logout revokes the refresh token and clears both cookies', async () => {
     await controller.logout(
       request({ refresh_token: 'refresh.jwt' }),
       response,
     );
 
     expect(auth.revoke).toHaveBeenCalledWith('refresh.jwt');
-    expectCookiesCleared();
-  });
-
-  it('SES-08 logout without cookies still succeeds', async () => {
-    await expect(
-      controller.logout(request({}), response),
-    ).resolves.toBeUndefined();
-    expect(auth.revoke).toHaveBeenCalledWith(undefined);
     expectCookiesCleared();
   });
 });

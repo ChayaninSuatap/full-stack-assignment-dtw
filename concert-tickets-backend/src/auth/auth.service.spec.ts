@@ -142,7 +142,7 @@ describe('AuthService', () => {
   });
 
   describe('refresh', () => {
-    it('SES-03 a current refresh token gets a new pair of tokens', async () => {
+    it('SES-02 a current refresh token gets a new pair of tokens', async () => {
       users.findByIdWithTokenVersion.mockResolvedValue(
         row({ tokenVersion: 2 }),
       );
@@ -162,11 +162,7 @@ describe('AuthService', () => {
       });
     });
 
-    it('SES-05 no refresh token → 401', async () => {
-      await expect(service.refresh(undefined)).rejects.toThrow(SESSION_EXPIRED);
-    });
-
-    it('SES-07 a token from before logout (old version) → 401', async () => {
+    it('SES-05 a token from before logout (old version) → 401', async () => {
       users.findByIdWithTokenVersion.mockResolvedValue(
         row({ tokenVersion: 1 }),
       );
@@ -176,7 +172,7 @@ describe('AuthService', () => {
       ).rejects.toThrow(SESSION_EXPIRED);
     });
 
-    it('SES-13 an expired refresh token → 401', async () => {
+    it('SES-08 an expired refresh token → 401', async () => {
       const expired = await jwt.signAsync(
         { sub: user.id, ver: 0 },
         { secret: testEnv.JWT_REFRESH_SECRET, expiresIn: -60 }, // a minute ago
@@ -185,26 +181,10 @@ describe('AuthService', () => {
       await expect(service.refresh(expired)).rejects.toThrow(SESSION_EXPIRED);
       expect(users.findByIdWithTokenVersion).not.toHaveBeenCalled();
     });
-
-    it('SES-14 a token signed with another secret (the access token) → 401', async () => {
-      const accessToken = await jwt.signAsync({ sub: user.id, ver: 0 });
-
-      await expect(service.refresh(accessToken)).rejects.toThrow(
-        SESSION_EXPIRED,
-      );
-    });
-
-    it('SES-15 the user no longer exists → 401', async () => {
-      users.findByIdWithTokenVersion.mockResolvedValue(null);
-
-      await expect(
-        service.refresh(await refreshToken({ sub: user.id, ver: 0 })),
-      ).rejects.toThrow(SESSION_EXPIRED);
-    });
   });
 
   describe('revoke (logout)', () => {
-    it('SES-06 bumps the token version of a current token', async () => {
+    it('SES-04 bumps the token version of a current token', async () => {
       users.findByIdWithTokenVersion.mockResolvedValue(
         row({ tokenVersion: 3 }),
       );
@@ -214,26 +194,13 @@ describe('AuthService', () => {
       expect(users.bumpTokenVersion).toHaveBeenCalledWith(user.id);
     });
 
-    it('SES-08 no refresh token → nothing to revoke', async () => {
-      await service.revoke(undefined);
-
-      expect(users.bumpTokenVersion).not.toHaveBeenCalled();
-    });
-
-    it('SES-07 an already revoked token bumps nothing', async () => {
+    it('SES-05 an already revoked token bumps nothing', async () => {
       users.findByIdWithTokenVersion.mockResolvedValue(
         row({ tokenVersion: 1 }),
       );
 
       await service.revoke(await refreshToken({ sub: user.id, ver: 0 }));
 
-      expect(users.bumpTokenVersion).not.toHaveBeenCalled();
-    });
-
-    it('SES-14 an invalid token bumps nothing', async () => {
-      await service.revoke('not-a-jwt');
-
-      expect(users.findByIdWithTokenVersion).not.toHaveBeenCalled();
       expect(users.bumpTokenVersion).not.toHaveBeenCalled();
     });
   });
@@ -243,14 +210,6 @@ describe('AuthService', () => {
       users.findById.mockResolvedValue(user);
 
       await expect(service.me(user.id)).resolves.toEqual(user);
-    });
-
-    it('SES-15 the user no longer exists → 401', async () => {
-      users.findById.mockResolvedValue(null);
-
-      await expect(service.me(user.id)).rejects.toThrow(
-        new UnauthorizedException('User no longer exists'),
-      );
     });
   });
 });

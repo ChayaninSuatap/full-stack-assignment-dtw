@@ -80,7 +80,7 @@ describe('JwtAuthGuard', () => {
     );
   });
 
-  it('GRD-06 an expired token → 401', async () => {
+  it('GRD-05 an expired token → 401', async () => {
     const token = await jwt.signAsync(payload, { expiresIn: -60 });
 
     await expect(callWith({ access_token: token }).result).rejects.toThrow(
@@ -88,7 +88,7 @@ describe('JwtAuthGuard', () => {
     );
   });
 
-  it('GRD-07 a valid token lets the request in as that user', async () => {
+  it('GRD-06 a valid token lets the request in as that user', async () => {
     const { request, result } = callWith({
       access_token: await jwt.signAsync(payload),
     });

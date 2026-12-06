@@ -6,7 +6,11 @@
   },
   "overrides": [
     {
-      "files": ["**/*.spec.ts", "test/**"],
+      "files": [
+        "**/*.spec.ts",
+        "**/*.db-spec.ts",
+        "test/**"
+      ],
       "rules": {
         "typescript/unbound-method": "off"
       }

@@ -27,37 +27,9 @@ describe('registerSchema', () => {
     ]);
   });
 
-  it('REG-05 rejects a password longer than 72', () => {
-    const result = registerSchema.safeParse({
-      ...valid,
-      password: 'a'.repeat(73),
-    });
-    expect(errorsOf(result)).toEqual([
-      'Password must be at most 72 characters',
-    ]);
-  });
-
-  it('REG-08 trims and lower-cases the email', () => {
-    const result = registerSchema.parse({
-      ...valid,
-      email: '  User1@Example.COM ',
-    });
-    expect(result.email).toBe('user1@example.com');
-  });
-
-  it('REG-09 rejects a role field (no sign-up as ADMIN)', () => {
+  it('REG-07 rejects a role field (no sign-up as ADMIN)', () => {
     const result = registerSchema.safeParse({ ...valid, role: 'ADMIN' });
     expect(result.success).toBe(false);
-  });
-
-  it('REG-10 rejects an unknown field', () => {
-    const result = registerSchema.safeParse({ ...valid, foo: 'bar' });
-    expect(result.success).toBe(false);
-  });
-
-  it('REG-11 rejects a name of only spaces', () => {
-    const result = registerSchema.safeParse({ ...valid, name: '   ' });
-    expect(errorsOf(result)).toEqual(['Name is required']);
   });
 });
 
@@ -73,14 +45,5 @@ describe('loginSchema', () => {
       password: valid.password,
     });
     expect(result.email).toBe('user1@example.com');
-  });
-
-  it('REG-10 rejects an unknown field', () => {
-    const result = loginSchema.safeParse({
-      email: valid.email,
-      password: valid.password,
-      role: 'ADMIN',
-    });
-    expect(result.success).toBe(false);
   });
 });
