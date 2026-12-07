@@ -152,3 +152,72 @@ npm run dev -- -p 3100
 | ADMIN | `admin@example.com` | `Admin@1234` |
 | USER  | `user1@example.com` | `User@1234`  |
 | USER  | `user2@example.com` | `User@1234`  |
+
+## Architecture overview
+
+### ภาพรวมระบบ
+
+โปรเจกต์จัดเป็น monorepo แยก 2 แอปหลักทำงานร่วมกับ PostgreSQL:
+
+```text
+Browser (Next.js Static SPA / Nginx)
+   │  HTTP + httpOnly Cookies (credentials: "include")
+   ▼
+NestJS REST API (Global Guards + Zod Validation Pipe)
+   │  TypeORM (Migrations + Transactions + Row Locking)
+   ▼
+PostgreSQL 17
+```
+
+- **`concert-tickets-frontend/`** — Next.js App Router ที่ build เป็น static SPA (`output: "export"`) ไม่มี Node.js server ฝั่งหน้าบ้าน (ใน Docker เสิร์ฟไฟล์ `out/` ด้วย Nginx) และยิง API ไปที่ NestJS โดยตรง
+- **`concert-tickets-backend/`** — NestJS RESTful API เชื่อม PostgreSQL ผ่าน TypeORM (จัดการ schema ด้วย migrations เท่านั้น ไม่ใช้ `synchronize: true`)
+
+> [!NOTE]
+> **ข้อควรรู้ตอน deploy:** frontend และ API ต้องอยู่ภายใต้ site เดียวกัน (domain หลักเดียวกัน เช่น `app.example.com` กับ `api.example.com`) เพราะ auth cookie ตั้ง `SameSite=Lax` · ตั้ง `CORS_ORIGIN` ให้ตรงกับ URL ของ frontend และเนื่องจาก `NEXT_PUBLIC_API_URL` ถูกฝังในไฟล์ตอน build จึงต้อง build frontend แยกตาม environment
+
+### การยืนยันตัวตน
+
+ระบบใช้ **JWT เก็บใน httpOnly cookie** ที่ NestJS เป็นคน set และล้างเอง โดยแบ่งเป็น 2 token:
+
+| Cookie | อายุเริ่มต้น | ใช้ทำอะไร |
+| ------ | ----------- | --------- |
+| `access_token` | `15m` | แนบไปตรวจสิทธิ์ทุก API request (เซ็นด้วย `JWT_SECRET`) |
+| `refresh_token` | `7d` | ใช้ต่ออายุ session ที่ `POST /auth/refresh` เท่านั้น (เซ็นด้วย `JWT_REFRESH_SECRET`) |
+
+Cookie ทั้งสองตัวตั้ง `HttpOnly`, `SameSite=Lax` และ `Secure` (บังคับ `true` เมื่อ `NODE_ENV=production`)
+
+**การทำงานแต่ละขั้นตอน:**
+
+1. **Login / Register** — `POST /auth/login` และ `POST /auth/register` ออก `access_token` + `refresh_token` เป็น cookie และคืนข้อมูล user
+2. **ตรวจสิทธิ์ทุก request (Global Guards)** — ทำงาน 2 ชั้นตามลำดับ:
+   - `JwtAuthGuard` ตรวจ `access_token` จาก cookie (ไม่มีหรือหมดอายุ → `401`, ข้ามเฉพาะ route ที่มี `@Public()`)
+   - `RolesGuard` ตรวจ `role` จาก JWT payload เทียบกับ `@Roles()` (role ไม่ตรง → `403`, แยก endpoint ของ `ADMIN` และ `USER` ออกจากกัน)
+3. **ต่ออายุอัตโนมัติ (Auto-refresh)** — เมื่อ frontend (`src/lib/api.ts`) เรียก API นอก `/auth/*` แล้วได้ `401` จะยิง `POST /auth/refresh` ให้อัตโนมัติ 1 ครั้ง (หากมีหลาย request 401 พร้อมกันจะใช้ promise เดียวกันไม่ยิงซ้อน) เพื่อออก cookie ชุดใหม่แล้วยิง request เดิมซ้ำ หาก refresh ไม่ผ่านจะจำ path เดิมไว้แล้วพาไป `/login`
+4. **Logout และเพิกถอน token** — `POST /auth/logout` เพิ่ม `users.token_version` ในฐานข้อมูลและล้าง cookie ทั้งสองตัว ทำให้ `refresh_token` เก่าทั้งหมดที่ `ver` ไม่ตรงใช้ไม่ได้ทันที (ข้อจำกัด: `access_token` เดิมจะยังใช้ได้จนกว่าจะหมดอายุ เพราะตรวจแบบ stateless)
+5. **เช็กสถานะฝั่งหน้าบ้าน** — Frontend ใช้ `GET /auth/me` เพื่อรู้ว่าใคร login อยู่
+
+### โครงสร้างโปรเจกต์
+
+```text
+.
+├── docker-compose.yml              # Docker Compose
+├── concert-tickets-frontend/       # Next.js
+│   └── src/
+│       ├── app/
+│       │   ├── (landing)/          # หน้าแรก
+│       │   ├── (guest)/            # หน้า login, register
+│       │   ├── admin/              # หน้า Admin (จัดการคอนเสิร์ต, ประวัติ)
+│       │   └── user/               # หน้า User (จองที่นั่ง, ประวัติ)
+│       ├── components/             # component ที่ใช้ร่วมกัน
+│       ├── services/               # การเรียก API ที่ใช้ร่วมกัน
+│       ├── lib/                    # API client, form schema, store
+│       └── types/                  # types ของข้อมูลจาก API
+└── concert-tickets-backend/        # NestJS
+    └── src/
+        ├── auth/                   # การยืนยันตัวตนและสิทธิ์ (JWT, Guards)
+        ├── users/                  # ข้อมูลผู้ใช้
+        ├── concerts/               # ข้อมูลคอนเสิร์ต
+        ├── reservations/           # การจอง, ประวัติ, สถิติ
+        ├── config/                 # การตั้งค่า env
+        └── database/               # migrations และ seed
+```
