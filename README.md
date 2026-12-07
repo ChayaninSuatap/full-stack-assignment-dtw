@@ -62,8 +62,16 @@ docker compose up
 
 **2. สร้าง database**
 
+ถ้าติดตั้ง PostgreSQL ผ่าน Homebrew ให้สร้าง role `postgres` ก่อน (Homebrew ไม่สร้างให้):
+
 ```bash
-createdb concert_tickets
+createuser -s postgres
+```
+
+แล้วสร้าง database:
+
+```bash
+createdb -U postgres concert_tickets
 ```
 
 **3. Copy ไฟล์ env** — จาก root ของ repo
@@ -164,7 +172,7 @@ Test ของ backend ใช้ Vitest แบ่งเป็น 2 ชุด:
 **เตรียมฐานข้อมูลสำหรับ `db` tests (ทำครั้งแรกครั้งเดียว):**
 
 ```bash
-createdb concert_tickets_test
+createdb -U postgres concert_tickets_test
 ```
 
 ตั้งค่า `TEST_DATABASE_URL` ใน `concert-tickets-backend/.env` ให้ตรงกับเครื่อง
