@@ -1,8 +1,9 @@
 {
   "name": "concert-tickets",
   "private": true,
-  "description": "Dev scripts that run the backend and frontend together",
+  "description": "Dev scripts for the backend and frontend: npm install here installs both",
   "scripts": {
+    "postinstall": "npm --prefix concert-tickets-frontend install && npm --prefix concert-tickets-backend install",
     "dev": "concurrently --kill-others --names be,fe --prefix-colors blue,magenta \"npm:dev:be\" \"npm:dev:fe\"",
     "dev:be": "npm --prefix concert-tickets-backend run start:dev",
     "dev:fe": "npm --prefix concert-tickets-frontend run dev",

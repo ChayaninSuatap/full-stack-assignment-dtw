@@ -21,13 +21,14 @@ services:
   backend:
     build: ./concert-tickets-backend
     environment:
-      NODE_ENV: production
+      NODE_ENV: ${NODE_ENV:-production}
       PORT: 3001
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       JWT_SECRET: ${JWT_SECRET:?set it in .env}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set it in .env}
-      # Chrome / Edge / Firefox treat http://localhost as secure, so Secure cookies work
-      COOKIE_SECURE: "true"
+      # Chrome / Edge / Firefox treat http://localhost as secure, so Secure cookies work.
+      # Safari doesn't: set NODE_ENV=development + COOKIE_SECURE=false in .env
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
       CORS_ORIGIN: http://localhost:${FRONTEND_PORT:-3000}
     ports:
       - ${BACKEND_PORT:-3001}:3001
