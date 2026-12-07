@@ -4,11 +4,15 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  Index,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
 @Entity('concerts')
 @Check('CHK_concerts_total_seats', '"total_seats" > 0')
+@Index('IDX_concerts_active_created_at', ['createdAt'], {
+  where: '"deleted_at" IS NULL',
+})
 export class Concert {
   @PrimaryGeneratedColumn('uuid')
   id: string;

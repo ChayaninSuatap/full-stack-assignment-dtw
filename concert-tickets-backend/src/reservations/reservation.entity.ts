@@ -18,7 +18,9 @@ import { ReservationStatus } from './reservation-status.enum.js';
   unique: true,
   where: `"status" = 'ACTIVE'`,
 })
-@Index('IDX_reservations_concert_id', ['concertId'])
+@Index('IDX_reservations_concert_active', ['concertId'], {
+  where: `"status" = 'ACTIVE'`,
+})
 export class Reservation {
   @PrimaryGeneratedColumn('uuid')
   id: string;

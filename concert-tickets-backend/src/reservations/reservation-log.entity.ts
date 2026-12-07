@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
@@ -12,6 +13,11 @@ import { ReservationAction } from './reservation-action.enum.js';
 
 /** Audit trail: one row per reserve / cancel, never updated. */
 @Entity('reservation_logs')
+@Index('IDX_reservation_logs_user_created_at', ['userId', 'createdAt'])
+@Index('IDX_reservation_logs_created_at', ['createdAt'])
+@Index('IDX_reservation_logs_cancel', ['action'], {
+  where: `"action" = 'CANCEL'`,
+})
 export class ReservationLog {
   @PrimaryGeneratedColumn('uuid')
   id: string;
