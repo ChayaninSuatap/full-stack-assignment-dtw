@@ -3,7 +3,7 @@ import { Public } from './auth/decorators/public.decorator.js';
 
 @Controller()
 export class AppController {
-  /** Liveness check (used by Docker later). */
+  /** Liveness check (public): 200 `{ status: 'ok' }` while the API is up. */
   @Public()
   @Get('health')
   health() {

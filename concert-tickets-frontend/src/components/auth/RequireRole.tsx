@@ -9,16 +9,16 @@ import { loginActions } from "@/lib/stores/login-store";
 import { homeFor } from "@/lib/roles";
 import type { Role } from "@/types/role";
 
-/**
- * Client-side route guard (the app is a static SPA):
- * not logged in → /login (back here afterwards), other role → their own home.
- * It only decides what to show; the API checks the cookie and role itself.
- */
 interface RequireRoleProps {
   role: Role;
   children: ReactNode;
 }
 
+/**
+ * Client-side route guard (the app is a static SPA):
+ * not logged in → /login (back here afterwards), other role → their own home.
+ * It only decides what to show; the API checks the cookie and role itself.
+ */
 export const RequireRole: FC<RequireRoleProps> = ({ role, children }) => {
   const { data: user, error, isLoadingError } = useQuery(meQuery);
   const router = useRouter();

@@ -23,7 +23,7 @@ export const envSchema = z
     JWT_REFRESH_SECRET: z.string().min(32),
     /** Refresh token lifetime: how long a session lasts without activity. */
     JWT_REFRESH_EXPIRES_IN: duration.default('7d'),
-    /** Send the auth cookie only over HTTPS. Turn on in production behind HTTPS. */
+    /** Send the auth cookies only over HTTPS. Must be true in production (checked below). */
     COOKIE_SECURE: z.stringbool().default(false),
     /** Comma-separated list of origins allowed by CORS. */
     CORS_ORIGIN: z.string().min(1).default('http://localhost:3000'),

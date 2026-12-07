@@ -11,8 +11,9 @@ import type { AuthRequest, JwtPayload } from '../auth.types.js';
 import { Public } from '../decorators/public.decorator.js';
 
 /**
- * Global guard: every route needs a valid JWT in the httpOnly auth cookie
- * unless it is marked @Public(). Missing, invalid or expired token → 401.
+ * Global guard: every route needs a valid access token in the httpOnly
+ * `access_token` cookie unless it is marked @Public(). Missing, invalid or
+ * expired token → 401 (the frontend then renews it via POST /auth/refresh).
  */
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
