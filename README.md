@@ -153,6 +153,27 @@ npm run dev -- -p 3100
 | USER  | `user1@example.com` | `User@1234`  |
 | USER  | `user2@example.com` | `User@1234`  |
 
+## Test execution commands
+
+Test ของ backend ใช้ Vitest แบ่งเป็น 2 ชุด:
+
+- **`unit`** (`*.spec.ts`) — mock ไม่ต้องต่อฐานข้อมูล
+- **`db`** (`*.db-spec.ts`) — รันกับ PostgreSQL จริงผ่าน `TEST_DATABASE_URL` (ชื่อ database ต้องลงท้าย `_test` เพราะจะถูกล้างและรัน migration ใหม่ทุกรอบ)
+
+**เตรียมฐานข้อมูลสำหรับ `db` tests (ทำครั้งแรกครั้งเดียว):**
+
+```bash
+createdb concert_tickets_test
+```
+
+ตั้งค่า `TEST_DATABASE_URL` ใน `concert-tickets-backend/.env` ให้ตรงกับเครื่อง
+
+**รันทั้งหมด (`unit` + `db`)** — จาก root ของ repo:
+
+```bash
+npm test
+```
+
 ## Architecture overview
 
 ### ภาพรวมระบบ
@@ -221,3 +242,29 @@ Cookie ทั้งสองตัวตั้ง `HttpOnly`, `SameSite=Lax` แ
         ├── config/                 # การตั้งค่า env
         └── database/               # migrations และ seed
 ```
+
+## Libraries used
+
+### Frontend
+
+| Library | ใช้ทำอะไร |
+| ------- | --------- |
+| `next`, `react` | Framework หลัก (App Router, static export) |
+| `@tanstack/react-query` | เรียกและ cache ข้อมูลจาก API |
+| `react-hook-form`, `@hookform/resolvers` | จัดการฟอร์ม |
+| `zod` | Validate ฟอร์มฝั่ง client ให้ตรงกับ backend |
+| `nanostores`, `@nanostores/persistent`, `@nanostores/react` | global states |
+| `tailwindcss`, `shadcn` (`radix-ui`, `class-variance-authority`, `cn`) | Styling และ UI components พื้นฐาน |
+| `lucide-react` | Icons |
+| `sonner` | Toast แจ้งเตือน |
+
+### Backend
+
+| Library | ใช้ทำอะไร |
+| ------- | --------- |
+| `@nestjs/core`, `@nestjs/common`, `@nestjs/config`, `@nestjs/platform-express` | Framework สำหรับ REST API, Guards และ env config |
+| `typeorm`, `@nestjs/typeorm`, `pg` | ORM เชื่อม PostgreSQL และ migrations |
+| `@nestjs/jwt`, `cookie-parser`, `ms` | สร้าง/ตรวจ JWT และจัดการ httpOnly cookie |
+| `bcryptjs` | Hash และตรวจสอบรหัสผ่าน |
+| `zod` | Validate request body (`StandardSchemaValidationPipe`) และ env |
+| `vitest`, `@vitest/coverage-v8`, `supertest` | รัน test และเก็บ coverage |
